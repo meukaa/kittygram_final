@@ -101,16 +101,9 @@ jobs:
     if: needs.images.outputs.published == 'true'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Notify via Telegram
         env:
           TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_TO }}
-        run: |
-          if [[ -z "$TOKEN" || -z "$CHAT_ID" ]]; then
-            echo "::warning::Set TELEGRAM_TOKEN and TELEGRAM_TO for notifications"
-            exit 0
-          fi
-          curl --fail --silent --show-error \
-            --data-urlencode "chat_id=$CHAT_ID" \
-            --data-urlencode "text=Kittygram: тесты пройдены, три образа загружены на Docker Hub. $GITHUB_SHA" \
-            "https://api.telegram.org/bot$TOKEN/sendMessage" > /dev/null
+        run: python3 .github/scripts/notify.py
