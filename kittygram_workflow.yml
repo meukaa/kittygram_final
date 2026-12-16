@@ -77,7 +77,7 @@ jobs:
       - name: Check Kittygram on localhost
         run: |
           docker compose up -d --no-build
-          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:9000/ > /dev/null
+          curl --retry 10 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:9000/ > /dev/null
           python3 .github/scripts/check_kittygram.py http://127.0.0.1:9000
       - name: Publish to Docker Hub
         id: publish
