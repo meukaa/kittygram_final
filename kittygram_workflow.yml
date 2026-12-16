@@ -74,14 +74,19 @@ jobs:
         run: |
           cp .env.example .env
           docker compose build
+      - name: Check Kittygram on localhost
+        run: |
+          docker compose up -d --no-build
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:9000/ > /dev/null
+          python3 .github/scripts/check_kittygram.py http://127.0.0.1:9000
       - name: Publish to Docker Hub
         id: publish
         env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME || 'meukaa' }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
         run: |
-          if [[ -z "$DOCKER_USERNAME" || -z "$DOCKER_PASSWORD" ]]; then
-            echo "::warning::Set DOCKER_USERNAME and DOCKER_PASSWORD to publish images"
+          if [[ -z "$DOCKER_PASSWORD" ]]; then
+            echo "::warning::Set DOCKER_PASSWORD to publish images"
             exit 0
           fi
           echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
